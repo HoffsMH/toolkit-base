@@ -45,8 +45,6 @@ feature), each its own git repo. Open items live in OPEN-QUESTIONS.md.
 - tailscale-hosts/ toolkit (private, on closet): ssh entries for closet,
   office, fwd and mhs-macbook-pro; herdr machines; atuin sync through
   closet. Base's atuin config is local-only until it is installed.
-- work/ toolkit (private, on closet): gcloud, work GitHub ssh alias,
-  git URL rewrites for the work orgs.
 - Private toolkits are cloned from closet:
   git clone git@closet:toolkits/<name>.git ~/infra/toolkits/<name>
 - base .ssh/config now includes ~/.ssh/config.d/* so other toolkits
