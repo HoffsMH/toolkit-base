@@ -40,8 +40,15 @@
 #        brew install kitty     # you never run kitty.app; ghostty stays default
 #
 #   3. tmux must forward the graphics escapes to ghostty:
-#        set -g allow-passthrough on      # already in .tmux.conf
+#        set -g allow-passthrough on      # in ~/.config/tmux/tmux.conf
 #      Without it the image is silently swallowed by tmux and the pane is blank.
+#
+#   4. herdr needs no setting: its pane emulator answers kitty queries and
+#      redraws the images in the outer terminal ([terminal] kitty_graphics,
+#      on by default).
+#
+#   5. Without kitten, or when the terminal refuses kitty graphics, the
+#      preview falls back to `chafa -f symbols` text art.
 #
 # Quick sanity check on a new machine (run inside tmux, expect an image):
 #   kitten icat --transfer-mode=memory --unicode-placeholder ~/some-image.png
@@ -98,9 +105,15 @@ q={q}
 # Keep the final kitten placeholder row and attach the reset to it.
 show_img() {
   rows=$((FZF_PREVIEW_LINES - 1))
-  kitten icat --clear --transfer-mode=memory --unicode-placeholder \
-         --stdin=no --place="${FZF_PREVIEW_COLUMNS}x${rows}@0x0" "$1" \
-    | sed "\$s/\$/${esc}[m/"
+  if command -v kitten >/dev/null 2>&1 &&
+     img=$(kitten icat --clear --transfer-mode=memory --unicode-placeholder \
+           --stdin=no --place="${FZF_PREVIEW_COLUMNS}x${rows}@0x0" "$1" 2>/dev/null); then
+    printf "%s\n" "$img" | sed "\$s/\$/${esc}[m/"
+  elif command -v chafa >/dev/null 2>&1; then
+    chafa -f symbols -s "${FZF_PREVIEW_COLUMNS}x${rows}" "$1"
+  else
+    echo "[image] no kitten or chafa to draw: $1"
+  fi
 }
 lc=$(printf "%s" "$f" | tr "[:upper:]" "[:lower:]")
 case "$lc" in
