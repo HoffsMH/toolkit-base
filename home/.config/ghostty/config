@@ -14,5 +14,8 @@ cursor-style-blink = false
 shell-integration-features = no-cursor,ssh-env
 mouse-scroll-multiplier = precision:1,discrete:6
 keybind = shift+enter=csi:13;2u
+# Hand ctrl+tab and ctrl+shift+tab to herdr for tab cycling instead of Ghostty tabs
+keybind = ctrl+tab=csi:9;5u
+keybind = ctrl+shift+tab=csi:9;6u
 config-file = ?~/.config/ghostty/config.mac
 config-file = ?~/.config/ghostty/config.linux

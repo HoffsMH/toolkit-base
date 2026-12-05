@@ -73,8 +73,9 @@ rename_tab = "prefix+comma"
 # tmux: prefix & = kill-window; prefix+k is select-pane -U above
 close_tab = "prefix+ampersand"
 switch_tab = ["prefix+1..9", "alt+1..9"]
-previous_tab = "prefix+left"
-next_tab = "prefix+right"
+# ctrl+tab arrives from Ghostty as CSI u (see ghostty/config)
+previous_tab = ["prefix+left", "ctrl+shift+tab"]
+next_tab = ["prefix+right", "ctrl+tab"]
 
 # Like swap-window -t -1/+1 on M-S-Left/Right
 move_tab_previous = "alt+shift+left"
