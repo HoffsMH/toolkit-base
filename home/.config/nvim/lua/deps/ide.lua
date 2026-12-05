@@ -127,7 +127,7 @@ local plugins = {
 
   {
     "chrisgrieser/nvim-early-retirement",
-    config = {
+    opts = {
       minimumBufferNum = 20,
     },
     event = "VeryLazy",
