@@ -168,3 +168,16 @@ vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "CursorHoldI", "FocusGai
   command = "if mode() != 'c' | checktime | endif",
   pattern = { "*" },
 })
+
+-- Hard-wrap prose at 80: snips (usnip, nsnip), specs folders and
+-- personal notes. Not the ^e command-line buffer, where a wrap would
+-- split the command.
+vim.api.nvim_create_autocmd({ 'BufNewFile', 'BufRead' }, {
+  pattern = {
+    '*/00-cap-md/snip-*/*',
+    '*/nsnip.*/snip.md',
+    '*/specs/*.md',
+    '*/personal/*.md',
+  },
+  callback = function() vim.opt_local.textwidth = 80 end,
+})
