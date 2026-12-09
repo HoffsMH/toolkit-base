@@ -159,6 +159,37 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- <leader>x cycles a bullet: "- a" -> "- [ ] a" -> "- [x] a" -> "- a".
+-- In a selection, the first bullet's next state is applied to every bullet.
+local function bullet_split(l)
+  local lead, rest = l:match('^(%s*[-*+] )(.*)$')
+  if not lead then return nil end
+  local box, body = rest:match('^%[([ xX])%] ?(.*)$')
+  if box then return lead, (box == ' ' and 'open' or 'done'), body end
+  return lead, 'plain', rest
+end
+local bullet_next = { plain = 'open', open = 'done', done = 'plain' }
+local bullet_prefix = { plain = '', open = '[ ] ', done = '[x] ' }
+local function bullet_cycle(first, last)
+  local lines = vim.api.nvim_buf_get_lines(0, first - 1, last, false)
+  local target
+  for i, l in ipairs(lines) do
+    local lead, state, body = bullet_split(l)
+    if lead then
+      target = target or bullet_next[state]
+      lines[i] = lead .. bullet_prefix[target] .. body
+    end
+  end
+  vim.api.nvim_buf_set_lines(0, first - 1, last, false, lines)
+end
+nnoremap('<leader>x', function() local l = vim.fn.line('.'); bullet_cycle(l, l) end,
+  { desc = 'cycle bullet / checkbox' })
+vnoremap('<leader>x', function()
+  local a, b = vim.fn.line('v'), vim.fn.line('.')
+  bullet_cycle(math.min(a, b), math.max(a, b))
+  vim.api.nvim_feedkeys(vim.keycode('<Esc>'), 'n', false)
+end, { desc = 'cycle bullets / checkboxes' })
+
 vim.api.nvim_set_option("tabstop", 2)
 vim.api.nvim_set_option("shiftwidth", 2)
 vim.api.nvim_set_option("softtabstop", 2)
